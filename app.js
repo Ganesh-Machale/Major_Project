@@ -7,7 +7,7 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const wrapAsync = require("./utils/wrapAsync.js");
 const ExpressError = require("./utils/ExpressError.js");
-const listingSchema = require("./Schema.js");
+const {listingSchema  , reviewSchema} = require("./Schema.js");
 const Review =  require("./models/review.js");
 
 app.set("view engine", "ejs");
@@ -37,8 +37,21 @@ async function main() {
  });
     
 
+//  validation for listings
+
   const validateListing = (req,res,next) =>{
      let {error} = listingSchema.validate(req.body);
+      if(error){
+        let errMsg =  error.details.map((el)=>el.message).join(",");
+          throw new ExpressError (400,errMsg);
+      }else{
+        next();
+      }
+  };
+
+  // Validation for listing Review
+  const validateReview = (req,res,next) =>{
+     let {error} = reviewSchema.validate(req.body);
       if(error){
         let errMsg =  error.details.map((el)=>el.message).join(",");
           throw new ExpressError (400,errMsg);
@@ -129,7 +142,7 @@ async function main() {
       
 
 // Reviews Route :
-app.post("/listing/:id/reviews", async(req,res)=>{
+app.post("/listing/:id/reviews",validateReview, async(req,res)=>{
   let listing = await Listing.findById(req.params.id);
      let newReview = new Review(req.body.review);
 
