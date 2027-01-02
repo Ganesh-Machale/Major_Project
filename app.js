@@ -142,14 +142,17 @@ async function main() {
       
 
 // Reviews Route :
-app.post("/listing/:id/reviews",validateReview, async(req,res)=>{
-  let listing = await Listing.findById(req.params.id);
-     let newReview = new Review(req.body.review);
+app.post("/listing/:id/reviews",
+           validateReview,
+           wrapAsync,
+           async(req,res)=>{
+         let listing = await Listing.findById(req.params.id);
+          let newReview = new Review(req.body.review);
 
-      listing.reviews.push(newReview);
+             listing.reviews.push(newReview);
 
-      await newReview.save();
-      await listing.save();
+              await newReview.save();
+                await listing.save();
  
        console.log("Review added Successfully");
        res.redirect(`/listing/${listing.id}`);
